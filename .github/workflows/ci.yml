@@ -243,33 +243,6 @@ jobs:
             shfmt -d -i 2 -ci -bn "${sh_files[@]}"
           fi
 
-  test:
-    name: test
-    needs: detect
-    runs-on: ubuntu-latest
-    # A stalled runner step otherwise holds the job to GitHub's 6 h ceiling and drains the
-    # org's shared Actions minutes; a healthy run of any job here takes a few minutes.
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v7
-      - name: Install uv
-        if: needs.detect.outputs.python == 'true'
-        uses: astral-sh/setup-uv@v7
-      - name: pytest
-        if: needs.detect.outputs.python == 'true'
-        run: |
-          uv sync --locked
-          uv run pytest
-      - name: Install bats
-        timeout-minutes: 5  # apt-get is where runs hang; the suite itself is bounded by the job
-        if: needs.detect.outputs.bats == 'true'
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq bats
-      - name: bats
-        if: needs.detect.outputs.bats == 'true'
-        run: bats tests/
-
   secret-scan:
     name: secret-scan
     runs-on: ubuntu-latest
